@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Průvodce učebními cíli v době AI</title>
+    <!-- Načtení písma Inter pro čistou a čitelnou typografii -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Načtení Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        academic: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        canvas: '#f4f6f5',
+                    },
+                    keyframes: {
+                        messageAppear: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        pulseDot: {
+                            '0%, 80%, 100%': { transform: 'scale(0.75)', opacity: '0.45' },
+                            '40%': { transform: 'scale(1)', opacity: '1' },
+                        }
+                    },
+                    animation: {
+                        'message-in': 'messageAppear 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'dot-1': 'pulseDot 1.2s infinite ease-in-out 0s',
+                        'dot-2': 'pulseDot 1.2s infinite ease-in-out 0.2s',
+                        'dot-3': 'pulseDot 1.2s infinite ease-in-out 0.4s',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Jemný vlastní posuvník pro chatovací okno */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-canvas text-slate-800 font-sans antialiased selection:bg-academic-100 selection:text-academic-900">
+
+    <!-- Hlavní obal aplikace přizpůsobený výšce obrazovky -->
+    <div class="min-h-dvh h-dvh flex flex-col justify-between max-w-3xl mx-auto px-0 sm:px-4 pt-0 sm:pt-5 pb-3">
+
+        <!-- Hlavní karta chatovací aplikace -->
+        <main class="flex-1 flex flex-col bg-white sm:rounded-2xl shadow-lg shadow-slate-900/5 border-b sm:border border-slate-200/90 overflow-hidden min-h-0">
+
+            <!-- Hlavička chatbota -->
+            <header class="bg-academic-900 text-white px-4 sm:px-6 py-4 flex items-center justify-between gap-3 shrink-0 shadow-sm z-10">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <!-- Geometrická vektorová ikona průvodce (bez emoji) -->
+                    <div class="w-10 h-10 rounded-xl bg-academic-800 border border-academic-700/80 flex items-center justify-center shrink-0 shadow-inner" aria-hidden="true">
+                        <svg class="w-5 h-5 text-academic-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-semibold tracking-tight leading-snug truncate">
+                            Průvodce učebními cíli v době AI
+                        </h1>
+                        <div class="flex items-center gap-2 text-xs text-academic-200/90 mt-0.5">
+                            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span>Průvodce zadáváním úkolů pro střední školy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ovládací tlačítka v hlavičce pro snadný návrat nebo restart -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button
+                        id="btn-back"
+                        type="button"
+                        class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-academic-800/90 hover:bg-academic-700 text-academic-50 border border-academic-700/80 transition-colors focus:outline-none focus:ring-2 focus:ring-academic-200"
+                        title="Vrátit se o jeden krok zpět"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span class="hidden sm:inline">Zpět o krok</span>
+                    </button>
+
+                    <button
+                        id="btn-restart"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-academic-800/90 hover:bg-academic-700 text-academic-50 border border-academic-700/80 transition-colors focus:outline-none focus:ring-2 focus:ring-academic-200"
+                        title="Začít rozhovor od začátku"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                            <path d="M3 3v5h5"></path>
+                        </svg>
+                        <span>Začít znovu</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Oblast konverzace (posuvná historie zpráv) -->
+            <section
+                id="chat-messages"
+                class="flex-1 overflow-y-auto chat-scroll px-4 sm:px-6 py-5 space-y-4 bg-gradient-to-b from-slate-50/60 to-white"
+                aria-live="polite"
+                aria-label="Průběh konverzace"
+            >
+                <!-- Zprávy jsou dynamicky vykreslovány pomocí JavaScriptu -->
+            </section>
+
+            <!-- Oblast tlačítek pro volbu odpovědi (bez pole pro volný text) -->
+            <section
+                id="choices-panel"
+                class="bg-slate-50/95 border-t border-slate-200/90 px-4 sm:px-6 py-4 shrink-0"
+                aria-label="Možnosti odpovědi"
+            >
+                <p id="choices-label" class="text-xs font-medium text-slate-500 mb-2.5">
+                    Vyberte jednu z možností:
+                </p>
+                <div id="choices-container" class="flex flex-col gap-2.5">
+                    <!-- Tlačítka voleb jsou dynamicky generována podle aktuálního uzlu scénáře -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Patička aplikace -->
+        <footer class="pt-3 px-4 text-center text-xs text-slate-500 shrink-0">
+            Damian van Bommel · Tvorba digitálních vzdělávacích objektů · 2026
+        </footer>
+
+    </div>
+
+    <script>
+        /**
+         * Datová struktura větveného scénáře.
+         * Texty replik i texty voleb jsou převzaty doslova ze zadaného scénáře.
+         * Názvy uzlů slouží výhradně pro vnitřní směrování a uživateli se nezobrazují.
+         */
+        const SCENARIO = {
+            UVOD: {
+                text: "Dobrý den, vítám Vás u průvodce tvorbou vzdělávacích cílů pro éru umělé inteligence. Rozumím tomu, že nechcete dostávat jen vygenerované texty, ze kterých si studenti nic neodnesou. Jaký typ úkolu nyní nejčastěji zadáváte?",
+                choices: [
+                    { label: "Psaní esejí, referátů a rozborů textů", next: "PRODUKT" },
+                    { label: "Řešení pracovních listů nebo tvorbu prezentací", next: "POSTUP" },
+                    { label: "Zatím tápu, jak zadání vůbec pojmout", next: "POSUN" }
+                ]
+            },
+            PRODUKT: {
+                text: "U psaných textů dnes AI zvládne samotný výsledek během vteřiny. Pokud zůstane cílem jen odevzdání hotového textu, studenti se naučí jen kopírovat zadání. Co je pro Vás u takového úkolu ve skutečnosti nejdůležitější?",
+                choices: [
+                    { label: "Aby studenti dokázali kriticky zhodnotit informace", next: "KRITIKA" },
+                    { label: "Aby si dokázali obhájit vlastní názor", next: "OBHAJOBA" },
+                    { label: "Potřebuji nejprve pochopit, jak přepsat samotný cíl", next: "POSUN" }
+                ]
+            },
+            POSTUP: {
+                text: "Pracovní listy a prezentace jsou pro AI snadným soustem, protože jde často o pouhé vyhledání a shrnutí faktů. V době AI však roste hodnota toho, jak student k řešení došel. Kterým směrem byste chtěl zadání upravit?",
+                choices: [
+                    { label: "Chci sledovat, jak student přemýšlí krok za krokem", next: "PROCES" },
+                    { label: "Chci, aby studenti dokázali odhalit chyby v hotovém řešení", next: "KRITIKA" }
+                ]
+            },
+            POSUN: {
+                text: "Základní změna spočívá v tom, že přestaneme hodnotit pouhý výsledek a zaměříme se na myšlenkový proces. Místo cíle „Student napíše shrnutí“ volíme cíl „Student porovná dva zdroje a zdůvodní jejich rozdíly“. Kterou oblast chcete nyní rozvinout?",
+                choices: [
+                    { label: "Jak nastavit cíl zaměřený na proces tvorby", next: "PROCES" },
+                    { label: "Jak zapojit ústní obhajobu práce", next: "OBHAJOBA" },
+                    { label: "Jak využít AI přímo jako oponenta v zadání", next: "OPONENT" }
+                ]
+            },
+            KRITIKA: {
+                text: "Skvělá volba. Když AI generuje obsah snadno, klíčovým cílem se stává ověřování faktů a hledání slabin. Místo tvorby textu od nuly můžete studentům zadat, aby opravili nedokonalý text vygenerovaný strojem. Jak tento cíl nejlépe ověříte?",
+                choices: [
+                    { label: "Nechám je dopsat komentáře a zdroje k chybám", next: "PROCES" },
+                    { label: "Nechám je opravy ústně okomentovat před třídou", next: "OBHAJOBA" }
+                ]
+            },
+            PROCES: {
+                text: "Cíl zaměřený na proces učí studenty řídit vlastní učení. Cíl pak zní například: „Student doloží vývoj své myšlenky od prvního nápadu po finální úpravu.“ Student neodevzdává jen čistopis, ale i pracovní verze a poznámky. Jakým směrem budeme pokračovat?",
+                choices: [
+                    { label: "Chci vidět obecný vzorec pro formulaci takového cíle", next: "VZOREC" },
+                    { label: "Zajímá mě, jak do procesu zapojit samotnou AI", next: "OPONENT" },
+                    { label: "Raději bych se zaměřil na ústní ověření znalostí", next: "OBHAJOBA" }
+                ]
+            },
+            OPONENT: {
+                text: "Vzdělávací cíl může znít i tak, že student využije AI jako oponenta své teze a následně zhodnotí, v čem měl stroj pravdu a v čem se mýlil. Tím se z pasivního příjemce stává aktivní hodnotitel. Jaký další krok Vám nyní nejvíce pomůže?",
+                choices: [
+                    { label: "Ukázat obecný vzorec pro tvorbu takových cílů", next: "VZOREC" },
+                    { label: "Podívat se, jak takový úkol spravedlivě ohodnotit", next: "HODNOCENI" }
+                ]
+            },
+            OBHAJOBA: {
+                text: "Pokud student ví, že bude svůj postup vysvětlovat bez přípravy, nemá pro něj smysl odevzdávat cizí práci. Cíl pak směřuje k porozumění: „Student vlastními slovy zdůvodní volbu svých argumentů.“ Co potřebujete vyřešit dál?",
+                choices: [
+                    { label: "Jak to spojit se známkováním a zpětnou vazbou", next: "HODNOCENI" },
+                    { label: "Jak si obecně pohlídat správnou formulaci cíle", next: "VZOREC" }
+                ]
+            },
+            VZOREC: {
+                text: "Při psaní každého nového cíle si položte tři kontrolní otázky: Kde v tomto úkolu musí student udělat vlastní rozhodnutí? Jak doloží cestu k výsledku? A co se stane, když zadání vloží do AI? Pokud cíl míří na rozhodování, porovnávání a zdůvodňování, AI studentovi učení nevezme, ale poslouží mu jako nástroj. Přeji mnoho úspěchů při přípravě Vašich hodin.",
+                choices: []
+            },
+            HODNOCENI: {
+                text: "V době AI platí jednoduché pravidlo: hodnotíme to, co chceme, aby se studenti naučili. Pokud v hodnocení dostane nejvíce bodů uhlazený sloh nebo vzhled, studenti použijí AI. Pokud však hlavní váhu přiřadíte zdůvodnění postupů, práci se zdroji a schopnosti reagovat na doplňující otázky, zaměří se studenti na skutečné pochopení látky. Hodně zdaru ve Vaší výuce.",
+                choices: []
+            }
+        };
+
+        // Reference na klíčové prvky uživatelského rozhraní
+        const chatMessagesEl = document.getElementById('chat-messages');
+        const choicesContainerEl = document.getElementById('choices-container');
+        const choicesLabelEl = document.getElementById('choices-label');
+        const btnRestartEl = document.getElementById('btn-restart');
+        const btnBackEl = document.getElementById('btn-back');
+
+        // Stav konverzace pro podporu historie a návratu o krok zpět
+        let conversationHistory = [];
+        let isTransitioning = false;
+        let typingTimeout = null;
+
+        /**
+         * Bezpečně vloží textový obsah do elementu bez rizika HTML injekce.
+         */
+        function createTextElement(tag, className, textContent) {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            el.textContent = textContent;
+            return el;
+        }
+
+        /**
+         * Vytvoří a připojí zprávu chatbota do okna konverzace.
+         */
+        function appendBotMessage(text, animate = true) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex items-start gap-3 max-w-[92%] sm:max-w-[85%] ${animate ? 'animate-message-in' : ''}`;
+
+            // Malý avatar průvodce vedle bubliny
+            const avatar = document.createElement('div');
+            avatar.className = 'w-8 h-8 rounded-xl bg-academic-50 border border-academic-200/80 text-academic-800 flex items-center justify-center shrink-0 mt-0.5';
+            avatar.setAttribute('aria-hidden', 'true');
+            avatar.innerHTML = `
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+                </svg>
+            `;
+
+            const bubbleGroup = document.createElement('div');
+            bubbleGroup.className = 'flex flex-col gap-1';
+
+            const bubble = createTextElement(
+                'div',
+                'bg-slate-100 text-slate-800 border border-slate-200/70 rounded-2xl rounded-tl-sm px-4 py-3.5 text-sm sm:text-[15px] leading-relaxed shadow-xs',
+                text
+            );
+
+            bubbleGroup.appendChild(bubble);
+            wrapper.appendChild(avatar);
+            wrapper.appendChild(bubbleGroup);
+            chatMessagesEl.appendChild(wrapper);
+            scrollToBottom();
+        }
+
+        /**
+         * Vytvoří a připojí zprávu s vybranou volbou uživatele do okna konverzace.
+         */
+        function appendUserMessage(text, animate = true) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex justify-end ${animate ? 'animate-message-in' : ''}`;
+
+            const bubble = createTextElement(
+                'div',
+                'bg-academic-700 text-white rounded-2xl rounded-tr-sm px-4 py-3 text-sm sm:text-[15px] leading-relaxed max-w-[88%] sm:max-w-[80%] shadow-sm',
+                text
+            );
+
+            wrapper.appendChild(bubble);
+            chatMessagesEl.appendChild(wrapper);
+            scrollToBottom();
+        }
+
+        /**
+         * Zobrazí dočasný indikátor psaní odpovědi průvodce.
+         */
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.id = 'typing-indicator';
+            indicator.className = 'flex items-start gap-3 animate-message-in';
+            indicator.setAttribute('aria-label', 'Průvodce připravuje odpověď');
+            indicator.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-academic-50 border border-academic-200/80 text-academic-800 flex items-center justify-center shrink-0 mt-0.5" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+                    </svg>
+                </div>
+                <div class="bg-slate-100 border border-slate-200/70 rounded-2xl rounded-tl-sm px-4 py-3.5 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-academic-600 animate-dot-1"></span>
+                    <span class="w-2 h-2 rounded-full bg-academic-600 animate-dot-2"></span>
+                    <span class="w-2 h-2 rounded-full bg-academic-600 animate-dot-3"></span>
+                </div>
+            `;
+            chatMessagesEl.appendChild(indicator);
+            scrollToBottom();
+        }
+
+        /**
+         * Odstraní indikátor psaní odpovědi.
+         */
+        function removeTypingIndicator() {
+            const existing = document.getElementById('typing-indicator');
+            if (existing) {
+                existing.remove();
+            }
+        }
+
+        /**
+         * Plynule posune oblast konverzace na nejnovější zprávu.
+         */
+        function scrollToBottom() {
+            requestAnimationFrame(() => {
+                chatMessagesEl.scrollTo({
+                    top: chatMessagesEl.scrollHeight,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        /**
+         * Vykreslí tlačítka voleb pro aktuální repliku nebo ovládací prvky na konci rozhovoru.
+         */
+        function renderChoices(nodeKey) {
+            choicesContainerEl.innerHTML = '';
+            const node = SCENARIO[nodeKey];
+
+            if (!node) return;
+
+            // Aktualizace viditelnosti tlačítka "Zpět o krok" v hlavičce
+            if (conversationHistory.length > 1) {
+                btnBackEl.classList.remove('hidden');
+                btnBackEl.classList.add('inline-flex');
+            } else {
+                btnBackEl.classList.add('hidden');
+                btnBackEl.classList.remove('inline-flex');
+            }
+
+            // Koncová replika bez dalších větví
+            if (!node.choices || node.choices.length === 0) {
+                choicesLabelEl.textContent = 'Rozhovor je u konce. Můžete si projít další možnosti:';
+
+                const endActionsWrapper = document.createElement('div');
+                endActionsWrapper.className = 'flex flex-col sm:flex-row gap-2.5 animate-message-in';
+
+                const restartActionBtn = document.createElement('button');
+                restartActionBtn.type = 'button';
+                restartActionBtn.className = 'flex-1 py-3.5 px-4 rounded-xl bg-academic-700 hover:bg-academic-800 active:scale-[0.99] text-white font-medium text-sm sm:text-[15px] transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-academic-600 focus:ring-offset-1';
+                restartActionBtn.textContent = 'Začít rozhovor znovu';
+                restartActionBtn.addEventListener('click', startConversation);
+
+                const backActionBtn = document.createElement('button');
+                backActionBtn.type = 'button';
+                backActionBtn.className = 'py-3.5 px-4 rounded-xl bg-white hover:bg-academic-50 active:scale-[0.99] text-slate-700 border border-slate-300 hover:border-academic-600 font-medium text-sm sm:text-[15px] transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-academic-600 focus:ring-offset-1';
+                backActionBtn.textContent = 'Vrátit se o krok zpět';
+                backActionBtn.addEventListener('click', stepBack);
+
+                endActionsWrapper.appendChild(restartActionBtn);
+                endActionsWrapper.appendChild(backActionBtn);
+                choicesContainerEl.appendChild(endActionsWrapper);
+                scrollToBottom();
+                return;
+            }
+
+            // Standardní replika s 2 až 3 tlačítky voleb
+            choicesLabelEl.textContent = 'Vyberte jednu z možností:';
+
+            node.choices.forEach((choice) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = [
+                    'w-full text-left px-4 py-3.5 rounded-xl',
+                    'bg-white hover:bg-academic-50/90 active:scale-[0.995]',
+                    'text-slate-800 hover:text-academic-950 font-medium text-sm sm:text-[15px] leading-snug',
+                    'border border-slate-300/90 hover:border-academic-600',
+                    'shadow-xs hover:shadow transition-all duration-150',
+                    'focus:outline-none focus:ring-2 focus:ring-academic-600 focus:ring-offset-1',
+                    'animate-message-in'
+                ].join(' ');
+
+                // Vložení doslovného textu volby bez názvu cílové repliky a bez šipek
+                button.textContent = choice.label;
+
+                button.addEventListener('click', () => {
+                    handleChoiceSelection(choice);
+                });
+
+                choicesContainerEl.appendChild(button);
+            });
+
+            scrollToBottom();
+        }
+
+        /**
+         * Zpracuje kliknutí uživatele na tlačítko volby a posune konverzaci dál.
+         */
+        function handleChoiceSelection(choice) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            // Zneaktivnění tlačítek během přechodu
+            const buttons = choicesContainerEl.querySelectorAll('button');
+            buttons.forEach((btn) => {
+                btn.disabled = true;
+                btn.classList.add('opacity-60', 'cursor-not-allowed');
+            });
+
+            // Zobrazení vybrané volby jako zprávy uživatele
+            appendUserMessage(choice.label, true);
+
+            // Uložení kroku do historie
+            conversationHistory.push({
+                nodeKey: choice.next,
+                userChoiceLabel: choice.label
+            });
+
+            // Krátká prodleva s indikátorem psaní pro přirozený rytmus rozhovoru
+            showTypingIndicator();
+
+            typingTimeout = setTimeout(() => {
+                removeTypingIndicator();
+                const nextNode = SCENARIO[choice.next];
+                if (nextNode) {
+                    appendBotMessage(nextNode.text, true);
+                    renderChoices(choice.next);
+                }
+                isTransitioning = false;
+            }, 480);
+        }
+
+        /**
+         * Vrátí konverzaci o jeden krok zpět, aby si učitel mohl vyzkoušet i jinou větev.
+         */
+        function stepBack() {
+            if (conversationHistory.length <= 1) return;
+
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+                typingTimeout = null;
+            }
+            isTransitioning = false;
+            removeTypingIndicator();
+
+            // Odebrání posledního kroku z historie
+            conversationHistory.pop();
+
+            // Překreslení celé konverzace podle zbývající historie bez animace zpoždění
+            chatMessagesEl.innerHTML = '';
+            conversationHistory.forEach((step, index) => {
+                if (index > 0 && step.userChoiceLabel) {
+                    appendUserMessage(step.userChoiceLabel, false);
+                }
+                const node = SCENARIO[step.nodeKey];
+                if (node) {
+                    appendBotMessage(node.text, false);
+                }
+            });
+
+            const currentStep = conversationHistory[conversationHistory.length - 1];
+            renderChoices(currentStep.nodeKey);
+        }
+
+        /**
+         * Spustí nebo restartuje konverzaci od úvodní repliky.
+         */
+        function startConversation() {
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+                typingTimeout = null;
+            }
+            isTransitioning = false;
+            chatMessagesEl.innerHTML = '';
+            conversationHistory = [{ nodeKey: 'UVOD', userChoiceLabel: null }];
+
+            const initialNode = SCENARIO.UVOD;
+            appendBotMessage(initialNode.text, true);
+            renderChoices('UVOD');
+        }
+
+        // Propojení tlačítek v hlavičce s obslužnými funkcemi
+        btnRestartEl.addEventListener('click', startConversation);
+        btnBackEl.addEventListener('click', stepBack);
+
+        // Inicializace aplikace po načtení stránky
+        window.addEventListener('DOMContentLoaded', startConversation);
+    </script>
+</body>
+</html>
